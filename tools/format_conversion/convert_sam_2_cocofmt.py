@@ -15,7 +15,7 @@ def parse_args():
 
 
 def process_file(file):
-    with open(file, 'r') as f:
+    with open(file, 'r', encoding='utf-8') as f:
         json_data = json.load(f)
     image = json_data['image']
     annotations = json_data['annotations']
@@ -61,12 +61,18 @@ def initializer():
 if __name__ == '__main__':
     args = parse_args()
 
-    img_list = json.load(open(args.img_list))
+    with open(args.img_list, 'r', encoding='utf-8') as f:
+        img_list = json.load(f)
     input_directory = args.input_directory
     output_folder = args.output_folder
     os.makedirs(output_folder, exist_ok=True)
 
-    files = [os.path.join(input_directory, img['file_name'].replace('.jpg', '.json')) for img in img_list['images']]
+    files = [
+        os.path.join(
+            input_directory, os.path.splitext(img['file_name'])[0] + '.json'
+        )
+        for img in img_list['images']
+    ]
 
     coco_format_full_anno = {
         'images': [],
@@ -90,8 +96,10 @@ if __name__ == '__main__':
         coco_format_bbox_anno['images'].append(image)
         coco_format_bbox_anno['annotations'].extend(annotation_bbox)
 
-    with open(os.path.join(output_folder, 'sa1b_coco_fmt_500k_mask_anno.json'), 'w') as f:
+    mask_out_path = os.path.join(output_folder, 'sa1b_coco_fmt_500k_mask_anno.json')
+    with open(mask_out_path, 'w', encoding='utf-8') as f:
         json.dump(coco_format_full_anno, f)
 
-    with open(os.path.join(output_folder, 'sa1b_coco_fmt_500k_bbox_anno.json'), 'w') as f:
+    bbox_out_path = os.path.join(output_folder, 'sa1b_coco_fmt_500k_bbox_anno.json')
+    with open(bbox_out_path, 'w', encoding='utf-8') as f:
         json.dump(coco_format_bbox_anno, f)
