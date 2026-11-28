@@ -5,7 +5,10 @@ project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, project_root)
 
 import gc
-import resource
+try:
+    import resource
+except ImportError:
+    resource = None
 import argparse
 import cv2
 import tqdm
@@ -35,6 +38,8 @@ except RuntimeError:
     pass
 
 def set_file_descriptor_limit(limit):
+    if resource is None:
+        return
     soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
     resource.setrlimit(resource.RLIMIT_NOFILE, (limit, hard))
 
